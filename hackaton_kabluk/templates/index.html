@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИИ-ассистент Сбербанка | Анализ банковских продуктов</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Основные стили сайта */
+        :root {
+            --primary-color: #1a8c5f;
+            --primary-light: #1e9e6a;
+            --bg-color: #e8f5e9;
+            --bg-secondary: #c8e6c9;
+            --card-bg: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #4a6b5c;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-theme {
+            --primary-color: #1a8c5f;
+            --primary-light: #1e9e6a;
+            --bg-color: #121212;
+            --bg-secondary: #0a0a0a;
+            --card-bg: #1e1e1e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-color) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+        
+        /* Затемнение фона при открытии чата */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 2.5rem 0;
+            text-align: center;
+            box-shadow: 0 6px 25px var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #e0f7fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+        
+        .hero {
+            padding: 6rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+        
+        .hero h1::after {
+            content: "";
+            display: block;
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            margin: 1rem auto 0;
+            border-radius: 2px;
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            padding: 6rem 0;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 15px 35px var(--shadow-color);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(26, 140, 95, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            transform: scaleX(0);
+            transition: transform 0.6s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px var(--shadow-color);
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            transition: color 0.4s ease;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+        
+        .process {
+            background: var(--card-bg);
+            padding: 6rem 0;
+            border-radius: 25px;
+            margin: 4rem 0;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            position: relative;
+        }
+        
+        .process::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            border-radius: 25px 25px 0 0;
+        }
+        
+        .process-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 220px;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            margin: 1rem;
+        }
+        
+        .step-number {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(26, 140, 95, 0.4);
+            transition: all 0.4s ease;
+        }
+        
+        .step:hover .step-number {
+            transform: scale(1.15) rotate(10deg);
+        }
+        
+        .step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-primary);
+        }
+        
+        .step p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        .live-demo {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 5rem 0;
+            text-align: center;
+            border-radius: 20px;
+            margin: 4rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px var(--shadow-color);
+        }
+        
+        .demo-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .demo-placeholder {
+            width: 100%;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .cta {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            border-radius: 25px;
+            margin: 4rem 0;
+            box-shadow: 0 25px 50px var(--shadow-color);
+        }
+        
+        .cta h2 {
+            font-size: 2.8rem;
+            margin-bottom: 2rem;
+        }
+        
+        .cta p {
+            font-size: 1.4rem;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            opacity: 0.95;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: white;
+            color: var(--primary-color);
+            padding: 18px 45px;
+            border-radius: 35px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+        
+        .btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 35px var(--shadow-color);
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #153c2a, #1a3c2e);
+            color: white;
+            padding: 5rem 0 3rem;
+            text-align: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-links a {
+            color: #a8d5ba;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Кнопка переключения темы */
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(26, 140, 95, 0.1);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        .theme-toggle i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        /* Кнопка чата */
+        .floating-chat-button {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 50%;
+            box-shadow: 0 12px 35px rgba(26, 140, 95, 0.5);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            border: none;
+            animation: pulse-chat 2.5s infinite;
+        }
+
+        .floating-chat-button:hover {
+            transform: scale(1.15);
+            animation: none;
+        }
+
+        .rotating-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 3s linear;
+        }
+
+        .floating-chat-button:hover .rotating-icon {
+            transform: rotate(360deg);
+        }
+
+        .custom-image {
+            width: 60px;
+            height: 70px;
+            object-fit: contain;
+            transition: transform 3s linear;
+        }
+
+        .floating-chat-button:hover .custom-image {
+            transform: rotate(360deg);
+        }
+
+        @keyframes pulse-chat {
+            0% { box-shadow: 0 12px 35px rgba(26, 140, 95, 0.5); }
+            70% { box-shadow: 0 12px 35px rgba(26, 140, 95, 0.5), 0 0 0 20px rgba(26, 140, 95, 0); }
+            100% { box-shadow: 0 12px 35px rgba(26, 140, 95, 0.5); }
+        }
+        
+        /* Чат-бот */
+        .chat-widget {
+            position: fixed;
+            bottom: 50px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 1200px;
+            height: 850px;
+            max-width: 95vw;
+            max-height: 90vh;
+            background: var(--card-bg);
+            border-radius: 25px;
+            box-shadow: 0 30px 80px var(--shadow-color);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            animation: slideInUp 0.6s ease;
+            overflow: hidden;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateX(50%) translateY(40px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(50%) translateY(0) scale(1);
+            }
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 30px 35px;
+            border-radius: 25px 25px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-weight: 600;
+            font-size: 1.6rem;
+        }
+        
+        .status-dot {
+            width: 16px;
+            height: 16px;
+            background: #4cd964;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .minimize-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .minimize-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        
+        .chat-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+        
+        .chat-history {
+            width: 250px;
+            background: rgba(26, 140, 95, 0.05);
+            border-right: 1px solid rgba(26, 140, 95, 0.1);
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        
+        .history-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .history-item {
+            padding: 12px 15px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(26, 140, 95, 0.1);
+            font-size: 0.9rem;
+        }
+        
+        .history-item:hover {
+            background: rgba(26, 140, 95, 0.1);
+        }
+        
+        .history-item.active {
+            background: rgba(26, 140, 95, 0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 35px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-height: 0;
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 22px 28px;
+            border-radius: 25px;
+            animation: messageAppear 0.4s ease;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            box-shadow: 0 6px 18px var(--shadow-color);
+            border: 1px solid rgba(26, 140, 95, 0.1);
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: 0 6px 18px rgba(26, 140, 95, 0.3);
+        }
+        
+        .message-time {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+        
+        .chat-input-container {
+            padding: 30px 35px;
+            border-top: 1px solid rgba(26, 140, 95, 0.1);
+            display: flex;
+            gap: 18px;
+            background: #f8fdf9;
+            flex-shrink: 0;
+        }
+        
+        .dark-theme .chat-input-container {
+            background: #1a1a1a;
+        }
+        
+        .chat-input-container input {
+            flex: 1;
+            padding: 20px 28px;
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            border-radius: 30px;
+            outline: none;
+            font-size: 17px;
+            background: white;
+        }
+        
+        .dark-theme .chat-input-container input {
+            background: #2a2a2a;
+            color: var(--text-primary);
+            border: 1px solid rgba(26, 140, 95, 0.3);
+        }
+        
+        .chat-input-container button {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 58px;
+            height: 58px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 6px 18px rgba(26, 140, 95, 0.3);
+        }
+        
+        .chat-input-container button:hover {
+            transform: scale(1.08);
+        }
+
+        /* Панель задач */
+        .tasks-panel {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1200px;
+            height: 850px;
+            max-width: 95vw;
+            max-height: 90vh;
+            background: var(--card-bg);
+            border-radius: 25px;
+            box-shadow: 0 30px 80px var(--shadow-color);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            animation: slideInUp 0.6s ease;
+            overflow: hidden;
+        }
+        
+        .tasks-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 30px 35px;
+            border-radius: 25px 25px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .tasks-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-weight: 600;
+            font-size: 1.6rem;
+        }
+        
+        .tasks-content {
+            flex: 1;
+            padding: 35px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-height: 0;
+        }
+        
+        .task-container {
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+        
+        .task-header {
+            background: rgba(26, 140, 95, 0.1);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .task-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-title-input {
+            font-size: 1.3rem;
+            font-weight: 600;
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+            color: var(--text-primary);
+            width: 80%;
+        }
+        
+        .task-priority {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .priority-high {
+            background: #ff5252;
+            color: white;
+        }
+        
+        .priority-medium {
+            background: #ffb74d;
+            color: white;
+        }
+        
+        .priority-low {
+            background: #66bb6a;
+            color: white;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .task-action-btn {
+            background: rgba(26, 140, 95, 0.1);
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .task-action-btn:hover {
+            background: rgba(26, 140, 95, 0.2);
+        }
+        
+        .task-action-btn.delete {
+            color: #ff5252;
+            background: rgba(255, 82, 82, 0.1);
+        }
+        
+        .task-action-btn.delete:hover {
+            background: rgba(255, 82, 82, 0.2);
+        }
+        
+        .task-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .progress-bar {
+            width: 150px;
+            height: 10px;
+            background: rgba(26, 140, 95, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .subtasks {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+        }
+        
+        .task-container.expanded .subtasks {
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .subtask {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(26, 140, 95, 0.1);
+        }
+        
+        .subtask:last-child {
+            border-bottom: none;
+        }
+        
+        .subtask-checkbox {
+            width: 22px;
+            height: 22px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        
+        .subtask-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .subtask-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            word-wrap: break-word;
+        }
+        
+        .subtask-title-input {
+            font-weight: 500;
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+            color: var(--text-primary);
+            width: 80%;
+        }
+        
+        .subtask-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            word-wrap: break-word;
+        }
+        
+        .subtask-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .subtask-action-btn {
+            background: rgba(26, 140, 95, 0.1);
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .subtask-action-btn:hover {
+            background: rgba(26, 140, 95, 0.2);
+        }
+        
+        .subtask-action-btn.delete {
+            color: #ff5252;
+            background: rgba(255, 82, 82, 0.1);
+        }
+        
+        .subtask-action-btn.delete:hover {
+            background: rgba(255, 82, 82, 0.2);
+        }
+        
+        .subtask-status {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 10px;
+            background: rgba(26, 140, 95, 0.1);
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        
+        .subtask-status.completed {
+            background: rgba(26, 140, 95, 0.2);
+            color: var(--primary-color);
+        }
+        
+        .subtask-completed-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .add-subtask {
+            padding: 15px 0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .add-subtask input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            border-radius: 5px;
+            outline: none;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .add-subtask button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-subtask button:hover {
+            background: var(--primary-light);
+        }
+        
+        .tasks-actions {
+            padding: 20px 35px;
+            border-top: 1px solid rgba(26, 140, 95, 0.1);
+            display: flex;
+            justify-content: space-between;
+            background: #f8fdf9;
+            flex-shrink: 0;
+        }
+        
+        .dark-theme .tasks-actions {
+            background: #1a1a1a;
+        }
+        
+        .tasks-actions button {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 6px 18px rgba(26, 140, 95, 0.3);
+            font-size: 1rem;
+        }
+        
+        .tasks-actions button:hover {
+            transform: scale(1.05);
+        }
+        
+        .tasks-actions button.secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            box-shadow: none;
+        }
+        
+        .dark-theme .tasks-actions button.secondary {
+            color: var(--text-primary);
+            border: 1px solid var(--text-primary);
+        }
+        
+        .chat-tabs {
+            display: flex;
+            background: rgba(26, 140, 95, 0.1);
+            border-bottom: 1px solid rgba(26, 140, 95, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .chat-tab {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+        }
+        
+        .chat-tab.active {
+            color: var(--primary-color);
+            background: var(--card-bg);
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .chat-tab:hover {
+            background: rgba(26, 140, 95, 0.05);
+        }
+        
+        .tasks-tabs {
+            display: flex;
+            background: rgba(26, 140, 95, 0.1);
+            border-bottom: 1px solid rgba(26, 140, 95, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .tasks-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+        }
+        
+        .tasks-tab.active {
+            color: var(--primary-color);
+            background: var(--card-bg);
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .tasks-tab:hover {
+            background: rgba(26, 140, 95, 0.05);
+        }
+        
+        .overall-progress {
+            padding: 15px 35px;
+            background: rgba(26, 140, 95, 0.05);
+            border-top: 1px solid rgba(26, 140, 95, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .overall-progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(26, 140, 95, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .overall-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        .overall-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .edit-icon {
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .edit-icon:hover {
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        
+        .onboarding {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .onboarding-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .onboarding-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        
+        .onboarding-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+        
+        .onboarding-step {
+            display: none;
+        }
+        
+        .onboarding-step.active {
+            display: block;
+        }
+        
+        .onboarding-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .onboarding-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .onboarding-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .onboarding-btn.secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .priority-selector {
+            background: var(--card-bg);
+            border: 1px solid rgba(26, 140, 95, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            z-index: 10000;
+            padding: 5px 0;
+            min-width: 120px;
+        }
+
+        .priority-option {
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-primary);
+        }
+
+        .priority-option:hover {
+            background: rgba(26, 140, 95, 0.1);
+        }
+
+        .priority-option:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .priority-option:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .confirmation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1002;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .confirmation-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        .confirmation-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+        
+        .confirmation-text {
+            margin-bottom: 25px;
+            color: var(--text-secondary);
+        }
+        
+        .confirmation-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .confirmation-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .confirmation-btn.confirm {
+            background: #ff5252;
+            color: white;
+        }
+        
+        .confirmation-btn.confirm:hover {
+            background: #ff0000;
+        }
+        
+        .confirmation-btn.cancel {
+            background: rgba(26, 140, 95, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .confirmation-btn.cancel:hover {
+            background: rgba(26, 140, 95, 0.2);
+        }
+        
+        /* Стили для скроллбара */
+        .chat-messages::-webkit-scrollbar,
+        .tasks-content::-webkit-scrollbar,
+        .chat-history::-webkit-scrollbar,
+        .subtasks::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track,
+        .tasks-content::-webkit-scrollbar-track,
+        .chat-history::-webkit-scrollbar-track,
+        .subtasks::-webkit-scrollbar-track {
+            background: rgba(26, 140, 95, 0.1);
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb,
+        .tasks-content::-webkit-scrollbar-thumb,
+        .chat-history::-webkit-scrollbar-thumb,
+        .subtasks::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .tasks-content::-webkit-scrollbar-thumb:hover,
+        .chat-history::-webkit-scrollbar-thumb:hover,
+        .subtasks::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+        
+        @media (max-width: 768px) {
+            .process-steps {
+                flex-direction: column;
+            }
+            
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+            
+            .chat-widget, .tasks-panel {
+                width: 98%;
+                height: 700px;
+                bottom: 20px;
+            }
+            
+            .floating-chat-button {
+                bottom: 20px;
+                right: 20px;
+                width: 75px;
+                height: 75px;
+            }
+            
+            .custom-image {
+                width: 50px;
+                height: 60px;
+            }
+            
+            .theme-toggle {
+                top: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .theme-toggle i {
+                font-size: 1.5rem;
+            }
+            
+            .progress-bar {
+                width: 100px;
+            }
+            
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .task-progress {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .chat-container {
+                flex-direction: column;
+            }
+            
+            .chat-history {
+                width: 100%;
+                max-height: 150px;
+                border-right: none;
+                border-bottom: 1px solid rgba(26, 140, 95, 0.1);
+            }
+            
+            .history-list {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            
+            .history-item {
+                min-width: 200px;
+            }
+            
+            .subtask {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .subtask-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+        
+        /* Иконка в верхнем левом углу */
+.corner-icon {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    width: 60px;
+    height: 60px;
+    z-index: 1000;
+    cursor: pointer;
+    transition: all 0.4s ease;
+}
+
+.corner-icon:hover {
+    transform: scale(1.1) rotate(15deg);
+}
+
+.custom-corner-image {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    transition: transform 3s linear;
+}
+
+.corner-icon:hover .custom-corner-image {
+    transform: rotate(360deg);
+}
+
+@media (max-width: 768px) {
+    .corner-icon {
+        top: 20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+    }
+    
+    .custom-corner-image {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .feature-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .feature-icon {
+                font-size: 2.5rem;
+            }
+            
+            .feature-card h3 {
+                font-size: 1.5rem;
+            }
+            
+            .chat-header, .tasks-header {
+                padding: 20px;
+            }
+            
+            .chat-title, .tasks-title {
+                font-size: 1.3rem;
+            }
+            
+            .chat-messages {
+                padding: 20px;
+            }
+            
+            .message {
+                padding: 15px 20px;
+            }
+            
+            .chat-input-container {
+                padding: 20px;
+            }
+            
+            .tasks-content {
+                padding: 20px;
+            }
+            
+            .task-header {
+                padding: 15px;
+            }
+            
+            .task-title {
+                font-size: 1.1rem;
+            }
+            
+            .subtask {
+                padding: 10px 0;
+            }
+            
+            .tasks-actions {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .tasks-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Затемнение фона -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Модальное окно подтверждения -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="confirmation-content">
+            <h3 class="confirmation-title" id="confirmationTitle">Подтверждение удаления</h3>
+            <p class="confirmation-text" id="confirmationText">Вы уверены, что хотите удалить этот элемент?</p>
+            <div class="confirmation-actions">
+                <button class="confirmation-btn cancel" onclick="closeConfirmation()">Отмена</button>
+                <button class="confirmation-btn confirm" onclick="confirmDeletion()">Удалить</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Фигура для иконки в верхнем левом углу -->
+    <div class="corner-icon" id="cornerIcon">
+        <img src="icon.png" alt="ИИ Агент" class="custom-corner-image">
+    </div>
+
+    <!-- Обучение -->
+    <div class="onboarding" id="onboarding">
+        <div class="onboarding-content">
+            <div class="onboarding-step active" id="step1">
+                <h2 class="onboarding-title">Добро пожаловать в Сбоболь ИИ Агент!</h2>
+                <p class="onboarding-text">Этот инструмент поможет вам анализировать банковские продуктов конкурентов и создавать уникальные предложения для Сбера.</p>
+                <div class="onboarding-actions">
+                    <button class="onboarding-btn secondary" onclick="skipOnboarding()">Пропустить</button>
+                    <button class="onboarding-btn" onclick="nextOnboardingStep()">Далее</button>
+                </div>
+            </div>
+            <div class="onboarding-step" id="step2">
+                <h2 class="onboarding-title">Анализ конкурентов</h2>
+                <p class="onboarding-text">Собирайте данные о продуктах, тарифах и услугах конкурентов из открытых источников. Сравнивайте условия и выявляйте сильные и слабые стороны.</p>
+                <div class="onboarding-actions">
+                    <button class="onboarding-btn secondary" onclick="prevOnboardingStep()">Назад</button>
+                    <button class="onboarding-btn" onclick="nextOnboardingStep()">Далее</button>
+                </div>
+            </div>
+            <div class="onboarding-step" id="step3">
+                <h2 class="onboarding-title">Работа с задачами</h2>
+                <p class="onboarding-text">Разбивайте большие аналитические задачи на подзадачи. Отслеживайте прогресс выполнения и получайте рекомендации от ИИ-агента.</p>
+                <div class="onboarding-actions">
+                    <button class="onboarding-btn secondary" onclick="prevOnboardingStep()">Назад</button>
+                    <button class="onboarding-btn" onclick="nextOnboardingStep()">Далее</button>
+                </div>
+            </div>
+            <div class="onboarding-step" id="step4">
+                <h2 class="onboarding-title">Генерация отчетов</h2>
+                <p class="onboarding-text">Получайте структурированные отчеты и аналитические материалы для принятия решений по улучшению продуктов Сбера.</p>
+                <div class="onboarding-actions">
+                    <button class="onboarding-btn secondary" onclick="prevOnboardingStep()">Назад</button>
+                    <button class="onboarding-btn" onclick="finishOnboarding()">Начать работу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Кнопка переключения темы -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+    
+    <header>
+        <div class="container">
+            <div class="logo">СБОБОЛЬ ИИ - Агент-аналитик</div>
+            <p class="tagline">Интеллектуальный анализ банковских продуктов и услуг для создания уникальных решений</p>
+        </div>
+    </header>
+    
+    <section class="hero">
+        <div class="container">
+            <h1>ИИ-агент для анализа опыта сторонних банков</h1>
+            <p>Наш продукт позволяет автоматически собирать, анализировать и консолидировать данные о продуктах и услугах конкурентов для создания уникальных предложений Сбера</p>
+        </div>
+    </section>
+    
+    <section class="features">
+        <div class="container">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Анализ конкурентов</h3>
+                <p>Автоматизированный сбор данных о продуктах, услугах и клиентском опыте сторонних банков из открытых источников</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Генерация идей</h3>
+                <p>Создание предложений по улучшению существующих продуктов Сбера на основе анализа успешных практик рынка</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Консолидация данных</h3>
+                <p>Объединение разрозненной информации в структурированные отчеты и сводные аналитические материалы</p>
+            </div>
+        </div>
+    </section>
+    
+    <section class="process">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 1.5rem; color: var(--text-primary); font-size: 2.5rem;">Как работает наш ИИ-агент</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem; color: var(--text-secondary); font-size: 1.2rem;">
+                Процесс анализа и генерации предложений состоит из четырех ключевых этапов
+            </p>
+            
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Сбор данных</h3>
+                    <p>Автоматизированный сбор информации о продуктах, тарифах и услугах конкурентов из открытых источников</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Анализ и сравнение</h3>
+                    <p>Сравнительный анализ продуктов Сбера и конкурентов, выявление сильных и слабых сторон</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Консолидация</h3>
+                    <p>Структурирование данных и формирование сводных отчетов для принятия решений</p>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Генерация предложений</h3>
+                    <p>Создание конкретных рекомендаций по улучшению продуктов и клиентского опыта Сбера</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="live-demo">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2.5rem;">Живая демонстрация системы</h2>
+            <p style="text-align: center; max-width: 700px; margin: 0 auto 3rem; font-size: 1.2rem; opacity: 0.95;">
+                Посмотрите, как ИИ-агент анализирует данные в реальном времени и генерирует insights
+            </p>
+            <div class="demo-container">
+                <div class="demo-placeholder">
+                    <div style="text-align: center;">
+                        <i class="fas fa-chart-line" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.7;"></i>
+                        <div>Аналитика в реальном времени</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="container">
+        <div class="cta">
+            <h2>Начните использовать ИИ-агента уже сегодня</h2>
+            <p>Получите доступ к мощному инструменту для анализа банковского рынка и создания конкурентоспособных продуктов</p>
+            <a href="#" class="btn">Запросить демонстрацию</a>
+        </div>
+    </section>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">О проекте</a>
+                <a href="#">Конфиденциальность</a>
+                <a href="#">Для сотрудников Сбера</a>
+                <a href="#">Контакты</a>
+            </div>
+            <p>© 2025 СБОБОЛЬ ИИ Агент. Внутренний продукт для сотрудников Сбербанка.</p>
+        </div>
+    </footer>
+    
+    <!-- Кнопка чата -->
+    <button class="floating-chat-button" onclick="toggleChat()">
+    <div class="rotating-icon">
+        <img src="loading.png" alt="ИИ Агент" class="custom-image">
+    </div>     
+    </button>
+    
+    <!-- Чат-бот -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-tabs">
+            <div class="chat-tab active" onclick="switchTab('chat')">Чат с агентом</div>
+            <div class="chat-tab" onclick="switchTab('tasks')">Задачник</div>
+        </div>
+        
+        <div id="chatTab" class="tab-content">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <span class="status-dot"></span>
+                    Сбоболь ИИ Агент
+                </div>
+                <button class="minimize-btn" onclick="toggleChat()">×</button>
+            </div>
+            <div class="chat-container">
+                <div class="chat-history">
+                    <div class="history-title">История диалогов</div>
+                    <div class="history-list" id="historyList">
+                        <!-- История будет добавляться динамически -->
+                    </div>
+                </div>
+                <div class="chat-main">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot-message">
+                            <div class="message-content">
+                                Здравствуйте! Я ИИ-агент для анализа банковских продуктов. Могу помочь с анализом конкурентов и генерацией предложений по улучшению продуктов Сбера.
+                            </div>
+                            <div class="message-time" id="initialTime"></div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" id="chatInput" placeholder="Задайте вопрос о возможностях системы..." onkeypress="handleChatInputKeypress(event)">
+                        <button onclick="sendMessage()">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tasksTab" class="tab-content" style="display: none;">
+            <div class="tasks-header">
+                <div class="tasks-title">
+                    <span class="status-dot"></span>
+                    Задачник - Анализ продуктов
+                </div>
+                <button class="minimize-btn" onclick="toggleChat()">×</button>
+            </div>
+            
+            <div class="tasks-tabs">
+                <div class="tasks-tab active" onclick="switchTasksTab('active')">Активные задачи</div>
+                <div class="tasks-tab" onclick="switchTasksTab('completed')">Выполненные задачи</div>
+            </div>
+            
+            <div class="tasks-content" id="tasksContent">
+                <!-- Задачи будут добавляться динамически -->
+            </div>
+            
+            <div class="overall-progress">
+                <div class="overall-progress-bar">
+                    <div class="overall-progress-fill" id="overallProgressFill" style="width: 0%"></div>
+                </div>
+                <div class="overall-progress-text">
+                    <span>Общий прогресс</span>
+                    <span id="overallProgressText">0%</span>
+                </div>
+            </div>
+            
+            <div class="tasks-actions">
+                <button class="secondary" onclick="createNewTask()">
+                    <i class="fas fa-plus" style="margin-right: 8px;"></i> Новая задача
+                </button>
+                <button onclick="generateReport()">
+                    <i class="fas fa-chart-bar" style="margin-right: 8px;"></i> Сгенерировать отчет
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Установка времени первого сообщения
+        document.getElementById('initialTime').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        // Переменные для управления задачами и диалогами
+        let tasks = [];
+        let currentEditingTask = null;
+        let currentEditingSubtask = null;
+        let currentDeletion = { type: null, taskId: null, subtaskId: null };
+        let chatHistory = [];
+        let currentChatId = null;
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTasks();
+            initializeChatHistory();
+            
+            // Добавляем кнопку очистки истории в чат
+            const chatHeader = document.querySelector('.chat-header');
+            const clearButton = document.createElement('button');
+            clearButton.innerHTML = '🔄';
+            clearButton.style.background = 'rgba(255,255,255,0.2)';
+            clearButton.style.border = 'none';
+            clearButton.style.color = 'white';
+            clearButton.style.fontSize = '20px';
+            clearButton.style.cursor = 'pointer';
+            clearButton.style.width = '42px';
+            clearButton.style.height = '42px';
+            clearButton.style.display = 'flex';
+            clearButton.style.alignItems = 'center';
+            clearButton.style.justifyContent = 'center';
+            clearButton.style.borderRadius = '50%';
+            clearButton.style.marginLeft = '10px';
+            clearButton.style.transition = 'all 0.3s';
+            clearButton.title = 'Очистить историю';
+            
+            clearButton.addEventListener('mouseenter', function() {
+                this.style.background = 'rgba(255,255,255,0.3)';
+                this.style.transform = 'scale(1.1)';
+            });
+            
+            clearButton.addEventListener('mouseleave', function() {
+                this.style.background = 'rgba(255,255,255,0.2)';
+                this.style.transform = 'scale(1)';
+            });
+            
+            clearButton.addEventListener('click', clearHistory);
+            
+            const chatTitle = document.querySelector('.chat-title');
+            chatTitle.appendChild(clearButton);
+        });
+        
+        // Инициализация истории чатов
+        async function initializeChatHistory() {
+            try {
+                const response = await fetch('/get_chats');
+                const data = await response.json();
+                
+                if (data.chats && data.chats.length > 0) {
+                    chatHistory = data.chats;
+                    currentChatId = chatHistory[0].id;
+                    await loadChatMessages(currentChatId);
+                } else {
+                    // Создаем новый чат через API
+                    await createNewChat();
+                }
+                
+                updateChatHistoryDisplay();
+            } catch (error) {
+                console.error('Ошибка загрузки чатов:', error);
+                // Создаем локальный чат при ошибке
+                createLocalChat();
+            }
+        }
+        
+        // Создание нового чата через API
+        async function createNewChat() {
+            try {
+                const response = await fetch('/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: '' })
+                });
+                
+                const data = await response.json();
+                if (data.chat_id) {
+                    currentChatId = data.chat_id;
+                    await loadChatMessages(currentChatId);
+                    await loadChatHistory();
+                }
+            } catch (error) {
+                console.error('Ошибка создания чата:', error);
+                createLocalChat();
+            }
+        }
+        
+        // Создание локального чата (резервный вариант)
+        function createLocalChat() {
+            currentChatId = Date.now().toString();
+            const newChat = {
+                id: currentChatId,
+                title: "Новый диалог",
+                timestamp: new Date().toISOString(),
+                messages: [
+                    {
+                        content: "Здравствуйте! Я ИИ-агент для анализа банковских продуктов. Могу помочь с анализом конкурентов и генерацией предложений по улучшению продуктов Сбера.",
+                        sender: "bot",
+                        time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                    }
+                ]
+            };
+            
+            chatHistory.unshift(newChat);
+            updateChatHistoryDisplay();
+        }
+        
+        // Загрузка истории чатов
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/get_chats');
+                const data = await response.json();
+                chatHistory = data.chats;
+                updateChatHistoryDisplay();
+            } catch (error) {
+                console.error('Ошибка загрузки истории чатов:', error);
+            }
+        }
+        
+        // Загрузка сообщений чата
+        async function loadChatMessages(chatId) {
+            try {
+                const response = await fetch(`/switch_chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ chat_id: chatId })
+                });
+                
+                const data = await response.json();
+                if (data.messages) {
+                    const chatMessages = document.getElementById('chatMessages');
+                    chatMessages.innerHTML = '';
+                    
+                    data.messages.forEach(message => {
+                        addMessageToDisplay(message.content, message.sender, message.time);
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки сообщений:', error);
+            }
+        }
+        
+        // Обновление отображения истории чатов
+        function updateChatHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            chatHistory.forEach(chat => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                if (chat.id === currentChatId) {
+                    historyItem.classList.add('active');
+                }
+                
+                // Форматируем дату
+                const chatDate = new Date(chat.updated_date || chat.timestamp);
+                const dateString = chatDate.toLocaleDateString('ru-RU');
+                
+                historyItem.innerHTML = `
+                    <div>${chat.title}</div>
+                    <small>${dateString}</small>
+                `;
+                
+                historyItem.addEventListener('click', () => {
+                    switchChat(chat.id);
+                });
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // Переключение между чатами
+        async function switchChat(chatId) {
+            currentChatId = chatId;
+            await loadChatMessages(chatId);
+            updateChatHistoryDisplay();
+        }
+        
+        // Переключение между вкладками
+        function switchTab(tabName) {
+            document.querySelectorAll('.chat-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById('chatTab').style.display = 'none';
+            document.getElementById('tasksTab').style.display = 'none';
+            
+            if (tabName === 'chat') {
+                document.querySelector('.chat-tab:nth-child(1)').classList.add('active');
+                document.getElementById('chatTab').style.display = 'block';
+            } else {
+                document.querySelector('.chat-tab:nth-child(2)').classList.add('active');
+                document.getElementById('tasksTab').style.display = 'block';
+                updateTasksDisplay();
+            }
+        }
+        
+        // Переключение между активными и выполненными задачами
+        function switchTasksTab(tabName) {
+            document.querySelectorAll('.tasks-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            if (tabName === 'active') {
+                document.querySelector('.tasks-tab:nth-child(1)').classList.add('active');
+            } else {
+                document.querySelector('.tasks-tab:nth-child(2)').classList.add('active');
+            }
+            
+            updateTasksDisplay();
+        }
+        
+        // Открытие/закрытие чата
+        function toggleChat() {
+            const chatWidget = document.getElementById('chatWidget');
+            const overlay = document.getElementById('overlay');
+            
+            if (chatWidget.style.display === 'flex') {
+                chatWidget.style.display = 'none';
+                overlay.style.display = 'none';
+            } else {
+                chatWidget.style.display = 'flex';
+                overlay.style.display = 'block';
+                // Прокручиваем вниз при открытии
+                setTimeout(() => {
+                    const chatMessages = document.getElementById('chatMessages');
+                    if (chatMessages) {
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                }, 100);
+                
+                // Показываем обучение при первом открытии
+                if (!localStorage.getItem('onboardingShown')) {
+                    setTimeout(() => {
+                        document.getElementById('onboarding').style.display = 'flex';
+                    }, 500);
+                }
+            }
+        }
+        
+        // Закрытие чата при клике на оверлей
+        document.getElementById('overlay').addEventListener('click', function() {
+            toggleChat();
+        });
+        
+        // Обработка нажатия Enter в поле ввода чата
+        function handleChatInputKeypress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Функция отправки сообщения
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Добавляем сообщение пользователя в отображение
+            addMessageToDisplay(message, 'user', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+            input.value = '';
+            
+            // Показываем индикатор загрузки
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message bot-message';
+            loadingDiv.innerHTML = `
+                <div class="message-content">
+                    <i class="fas fa-spinner fa-spin"></i> ИИ-агент анализирует...
+                </div>
+                <div class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+            `;
+            document.getElementById('chatMessages').appendChild(loadingDiv);
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                const response = await fetch('/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                loadingDiv.remove();
+                
+                if (data.response) {
+                    addMessageToDisplay(data.response, 'bot', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+                    
+                    // Обновляем историю чатов
+                    await loadChatHistory();
+                }
+                
+            } catch (error) {
+                loadingDiv.remove();
+                addMessageToDisplay('Ошибка подключения к серверу. Проверьте подключение и попробуйте снова.', 'bot', new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+            }
+        }
+        
+        // Функция добавления сообщения в отображение
+        function addMessageToDisplay(content, sender, time) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = content;
+            
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = time;
+            
+            messageDiv.appendChild(messageContent);
+            messageDiv.appendChild(messageTime);
+            chatMessages.appendChild(messageDiv);
+            
+            // Прокручиваем вниз
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 50);
+        }
+        
+        // Переключение темы
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            
+            if (document.body.classList.contains('dark-theme')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Функция очистки истории
+        async function clearHistory() {
+            try {
+                await fetch('/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                // Создаем новый чат
+                await createNewChat();
+                
+            } catch (error) {
+                console.error('Ошибка при очистке истории:', error);
+                // Локальная очистка как резервный вариант
+                createLocalChat();
+            }
+        }
+
+        // Функционал задачника
+        async function initializeTasks() {
+            try {
+                const response = await fetch('/get_tasks');
+                const data = await response.json();
+                
+                if (data.tasks) {
+                    tasks = data.tasks;
+                } else {
+                    tasks = [];
+                }
+                
+                updateTasksDisplay();
+            } catch (error) {
+                console.error('Ошибка загрузки задач:', error);
+                tasks = [];
+            }
+        }
+        
+        // Обновление отображения задач
+        function updateTasksDisplay() {
+            const tasksContent = document.getElementById('tasksContent');
+            tasksContent.innerHTML = '';
+            
+            const activeTab = document.querySelector('.tasks-tab.active').textContent;
+            const showCompleted = activeTab === 'Выполненные задачи';
+            
+            const filteredTasks = tasks.filter(task => task.completed === showCompleted);
+            
+            if (filteredTasks.length === 0) {
+                tasksContent.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <p>${showCompleted ? 'Нет выполненных задач' : 'Нет активных задач'}</p>
+                    </div>
+                `;
+            } else {
+                filteredTasks.forEach(task => {
+                    const taskContainer = document.createElement('div');
+                    taskContainer.className = 'task-container';
+                    if (task.completed) {
+                        taskContainer.style.opacity = '0.7';
+                    }
+                    
+                    taskContainer.innerHTML = `
+                        <div class="task-header" onclick="toggleTask(${task.id})">
+                            <div class="task-title">
+                                ${currentEditingTask === task.id ? 
+                                    `<input type="text" class="task-title-input" value="${task.title}" onblur="saveTaskTitle(${task.id}, this.value)" onkeypress="handleTaskTitleKeypress(${task.id}, event)">` :
+                                    `<span>${task.title}</span><i class="fas fa-edit edit-icon" onclick="event.stopPropagation(); editTaskTitle(${task.id})"></i>`
+                                }
+                                <span class="task-priority priority-${task.priority}" onclick="event.stopPropagation(); showPrioritySelector(${task.id}, event)">${getPriorityText(task.priority)}</span>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-action-btn" onclick="event.stopPropagation(); addSubtask(${task.id})">
+                                    <i class="fas fa-plus"></i> Подзадача
+                                </button>
+                                <button class="task-action-btn delete" onclick="event.stopPropagation(); confirmTaskDeletion(${task.id})">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </button>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${task.progress}%"></div>
+                                </div>
+                                <div class="progress-text">${task.progress}%</div>
+                            </div>
+                        </div>
+                        <div class="subtasks">
+                            ${task.subtasks.map(subtask => `
+                                <div class="subtask">
+                                    <input type="checkbox" class="subtask-checkbox" ${subtask.completed ? 'checked' : ''} 
+                                        onchange="toggleSubtask(${task.id}, ${subtask.id}, this.checked)">
+                                    <div class="subtask-content">
+                                        <div class="subtask-title">
+                                            ${currentEditingSubtask === subtask.id ? 
+                                                `<input type="text" class="subtask-title-input" value="${subtask.title}" onblur="saveSubtaskTitle(${task.id}, ${subtask.id}, this.value)" onkeypress="handleSubtaskTitleKeypress(${task.id}, ${subtask.id}, event)">` :
+                                                `<span>${subtask.title}</span><i class="fas fa-edit edit-icon" onclick="event.stopPropagation(); editSubtaskTitle(${task.id}, ${subtask.id})"></i>`
+                                            }
+                                        </div>
+                                        <div class="subtask-description">${subtask.description || ''}</div>
+                                        ${subtask.completed && subtask.completed_time ? 
+                                            `<div class="subtask-completed-time">Выполнено: ${formatDateTime(subtask.completed_time)}</div>` : ''}
+                                    </div>
+                                    <div class="subtask-actions">
+                                        <button class="subtask-action-btn" onclick="askAIAssistance(${task.id}, ${subtask.id})">
+                                            <i class="fas fa-robot"></i> Помощь ИИ
+                                        </button>
+                                        <button class="subtask-action-btn delete" onclick="event.stopPropagation(); confirmSubtaskDeletion(${task.id}, ${subtask.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="subtask-status ${subtask.completed ? 'completed' : ''}">
+                                        ${subtask.completed ? 'Выполнено' : 'В процессе'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <div class="add-subtask">
+                                <input type="text" id="newSubtask-${task.id}" placeholder="Новая подзадача">
+                                <button onclick="addNewSubtask(${task.id})">Добавить</button>
+                            </div>
+                        </div>
+                    `;
+                    tasksContent.appendChild(taskContainer);
+                });
+            }
+            
+            updateOverallProgress();
+        }
+        
+        // Получение текста приоритета
+        function getPriorityText(priority) {
+            switch(priority) {
+                case 'high': return 'Высокий';
+                case 'medium': return 'Средний';
+                case 'low': return 'Низкий';
+                default: return 'Средний';
+            }
+        }
+        
+        // Форматирование даты и времени
+        function formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            return date.toLocaleDateString('ru-RU') + ' ' + date.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
+        }
+        
+        // Переключение отображения подзадач
+        function toggleTask(taskId) {
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            const taskContainers = document.querySelectorAll('.task-container');
+            if (taskContainers[taskIndex]) {
+                taskContainers[taskIndex].classList.toggle('expanded');
+            }
+        }
+        
+        // Переключение статуса подзадачи
+        async function toggleSubtask(taskId, subtaskId, completed) {
+            try {
+                const response = await fetch('/toggle_subtask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        task_id: taskId, 
+                        subtask_id: subtaskId, 
+                        completed: completed 
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Обновляем локальные данные
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) {
+                        const subtask = task.subtasks.find(st => st.id === subtaskId);
+                        if (subtask) {
+                            subtask.completed = completed;
+                            if (completed) {
+                                subtask.completed_time = new Date().toISOString();
+                            } else {
+                                subtask.completed_time = null;
+                            }
+                        }
+                        
+                        // Пересчитываем прогресс
+                        const completedCount = task.subtasks.filter(st => st.completed).length;
+                        task.progress = Math.round((completedCount / task.subtasks.length) * 100);
+                        task.completed = task.progress === 100;
+                    }
+                    
+                    updateTasksDisplay();
+                }
+            } catch (error) {
+                console.error('Ошибка обновления подзадачи:', error);
+            }
+        }
+        
+// Создание новой задачи
+function createNewTask() {
+    const newTask = {
+        id: generateId(),
+        title: "Новая задача анализа",
+        description: "Описание задачи",
+        priority: "medium",
+        progress: 0,
+        completed: false,
+        subtasks: []
+    };
+    
+    tasks.unshift(newTask);
+    updateTasksDisplay();
+    saveTasksToLocalStorage();
+    
+    // Редактируем название новой задачи
+    setTimeout(() => {
+        editTaskTitle(newTask.id);
+    }, 100);
+}
+
+// Функция для сохранения задач в localStorage
+function saveTasksToLocalStorage() {
+    try {
+        localStorage.setItem('sberbank_tasks', JSON.stringify(tasks));
+    } catch (error) {
+        console.error('Ошибка сохранения задач:', error);
+    }
+}
+
+// Функция для загрузки задач из localStorage
+function loadTasksFromLocalStorage() {
+    try {
+        const savedTasks = localStorage.getItem('sberbank_tasks');
+        if (savedTasks) {
+            tasks = JSON.parse(savedTasks);
+            updateTasksDisplay();
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки задач:', error);
+    }
+}
+
+// Обновленная функция инициализации задач
+function initializeTasks() {
+    // Загружаем задачи из localStorage
+    loadTasksFromLocalStorage();
+    
+    // Если задач нет, создаем демо-задачи
+    if (tasks.length === 0) {
+        tasks = [
+            {
+                id: generateId(),
+                title: "Анализ кредитных карт Тинькофф",
+                description: "Сравнить условия кредитных карт Тинькофф с продуктами Сбера",
+                priority: "high",
+                progress: 30,
+                completed: false,
+                subtasks: [
+                    {
+                        id: generateId(),
+                        title: "Собрать информацию о процентных ставках",
+                        description: "Проанализировать ставки по кредитным картам Тинькофф",
+                        completed: true,
+                        completed_time: "2024-01-15T10:30:00"
+                    },
+                    {
+                        id: generateId(),
+                        title: "Изучить бонусные программы",
+                        description: "Сравнить программы лояльности и кэшбэк",
+                        completed: false,
+                        completed_time: null
+                    }
+                ]
+            }
+        ];
+        saveTasksToLocalStorage();
+    }
+    
+    updateTasksDisplay();
+}
+
+// Генератор уникальных ID
+function generateId() {
+    return Date.now() + Math.floor(Math.random() * 1000);
+}
+
+// Обновленная функция отображения задач
+function updateTasksDisplay() {
+    const tasksContent = document.getElementById('tasksContent');
+    tasksContent.innerHTML = '';
+    
+    const activeTab = document.querySelector('.tasks-tab.active').textContent;
+    const showCompleted = activeTab === 'Выполненные задачи';
+    
+    const filteredTasks = tasks.filter(task => task.completed === showCompleted);
+    
+    if (filteredTasks.length === 0) {
+        tasksContent.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                <p>${showCompleted ? 'Нет выполненных задач' : 'Нет активных задач'}</p>
+            </div>
+        `;
+    } else {
+        filteredTasks.forEach(task => {
+            const taskContainer = document.createElement('div');
+            taskContainer.className = 'task-container';
+            taskContainer.dataset.taskId = task.id;
+            
+            if (task.completed) {
+                taskContainer.style.opacity = '0.7';
+            }
+            
+            taskContainer.innerHTML = `
+                <div class="task-header" onclick="toggleTask(${task.id})">
+                    <div class="task-title">
+                        ${currentEditingTask === task.id ? 
+                            `<input type="text" class="task-title-input" value="${escapeHtml(task.title)}" onblur="saveTaskTitle(${task.id}, this.value)" onkeypress="handleTaskTitleKeypress(${task.id}, event)">` :
+                            `<span>${escapeHtml(task.title)}</span><i class="fas fa-edit edit-icon" onclick="event.stopPropagation(); editTaskTitle(${task.id})"></i>`
+                        }
+                        <span class="task-priority priority-${task.priority}" onclick="event.stopPropagation(); showPrioritySelector(${task.id}, event)">${getPriorityText(task.priority)}</span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-action-btn" onclick="event.stopPropagation(); addSubtask(${task.id})">
+                            <i class="fas fa-plus"></i> Подзадача
+                        </button>
+                        <button class="task-action-btn delete" onclick="event.stopPropagation(); confirmTaskDeletion(${task.id})">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                    <div class="task-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${task.progress}%"></div>
+                        </div>
+                        <div class="progress-text">${task.progress}%</div>
+                    </div>
+                </div>
+                <div class="subtasks">
+                    ${task.subtasks.map(subtask => `
+                        <div class="subtask">
+                            <input type="checkbox" class="subtask-checkbox" ${subtask.completed ? 'checked' : ''} 
+                                onchange="toggleSubtask(${task.id}, ${subtask.id}, this.checked)">
+                            <div class="subtask-content">
+                                <div class="subtask-title">
+                                    ${currentEditingSubtask === subtask.id ? 
+                                        `<input type="text" class="subtask-title-input" value="${escapeHtml(subtask.title)}" onblur="saveSubtaskTitle(${task.id}, ${subtask.id}, this.value)" onkeypress="handleSubtaskTitleKeypress(${task.id}, ${subtask.id}, event)">` :
+                                        `<span>${escapeHtml(subtask.title)}</span><i class="fas fa-edit edit-icon" onclick="event.stopPropagation(); editSubtaskTitle(${task.id}, ${subtask.id})"></i>`
+                                    }
+                                </div>
+                                ${subtask.description ? `<div class="subtask-description">${escapeHtml(subtask.description)}</div>` : ''}
+                                ${subtask.completed && subtask.completed_time ? 
+                                    `<div class="subtask-completed-time">Выполнено: ${formatDateTime(subtask.completed_time)}</div>` : ''}
+                            </div>
+                            <div class="subtask-actions">
+                                <button class="subtask-action-btn" onclick="askAIAssistance(${task.id}, ${subtask.id})">
+                                    <i class="fas fa-robot"></i> Помощь ИИ
+                                </button>
+                                <button class="subtask-action-btn delete" onclick="event.stopPropagation(); confirmSubtaskDeletion(${task.id}, ${subtask.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            <div class="subtask-status ${subtask.completed ? 'completed' : ''}">
+                                ${subtask.completed ? 'Выполнено' : 'В процессе'}
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="add-subtask">
+                        <input type="text" id="newSubtask-${task.id}" placeholder="Новая подзадача" onkeypress="handleNewSubtaskKeypress(${task.id}, event)">
+                        <button onclick="addNewSubtask(${task.id})">Добавить</button>
+                    </div>
+                </div>
+            `;
+            tasksContent.appendChild(taskContainer);
+        });
+    }
+    
+    updateOverallProgress();
+}
+
+// Экранирование HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Обработка нажатия Enter при добавлении новой подзадачи
+function handleNewSubtaskKeypress(taskId, event) {
+    if (event.key === 'Enter') {
+        addNewSubtask(taskId);
+    }
+}
+
+// Добавление новой подзадачи через поле ввода
+function addNewSubtask(taskId) {
+    const input = document.getElementById(`newSubtask-${taskId}`);
+    const title = input.value.trim();
+    
+    if (!title) return;
+    
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        const newSubtask = {
+            id: generateId(),
+            title: title,
+            description: "",
+            completed: false,
+            completed_time: null
+        };
+        
+        task.subtasks.push(newSubtask);
+        
+        // Пересчитываем прогресс
+        updateTaskProgress(taskId);
+        
+        input.value = '';
+        updateTasksDisplay();
+        saveTasksToLocalStorage();
+    }
+}
+
+// Пересчет прогресса задачи
+function updateTaskProgress(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task && task.subtasks.length > 0) {
+        const completedCount = task.subtasks.filter(st => st.completed).length;
+        task.progress = Math.round((completedCount / task.subtasks.length) * 100);
+        task.completed = task.progress === 100;
+    }
+}
+
+// Переключение отображения подзадач
+function toggleTask(taskId) {
+    const taskContainer = document.querySelector(`.task-container[data-task-id="${taskId}"]`);
+    if (taskContainer) {
+        taskContainer.classList.toggle('expanded');
+    }
+}
+
+// Редактирование названия задачи
+function editTaskTitle(taskId) {
+    currentEditingTask = taskId;
+    updateTasksDisplay();
+    
+    setTimeout(() => {
+        const input = document.querySelector('.task-title-input');
+        if (input) {
+            input.focus();
+            input.select();
+        }
+    }, 100);
+}
+
+// Сохранение названия задачи
+function saveTaskTitle(taskId, newTitle) {
+    if (newTitle.trim()) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+            task.title = newTitle.trim();
+            saveTasksToLocalStorage();
+        }
+    }
+    
+    currentEditingTask = null;
+    updateTasksDisplay();
+}
+
+// Обработка нажатия Enter при редактировании названия задачи
+function handleTaskTitleKeypress(taskId, event) {
+    if (event.key === 'Enter') {
+        event.target.blur();
+    }
+}
+
+// Редактирование названия подзадачи
+function editSubtaskTitle(taskId, subtaskId) {
+    currentEditingSubtask = subtaskId;
+    updateTasksDisplay();
+    
+    setTimeout(() => {
+        const input = document.querySelector('.subtask-title-input');
+        if (input) {
+            input.focus();
+            input.select();
+        }
+    }, 100);
+}
+
+// Сохранение названия подзадачи
+// Обновленная функция переключения статуса подзадачи
+function toggleSubtask(taskId, subtaskId, completed) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        const subtask = task.subtasks.find(st => st.id === subtaskId);
+        if (subtask) {
+            subtask.completed = completed;
+            if (completed) {
+                subtask.completed_time = new Date().toISOString();
+            } else {
+                subtask.completed_time = null;
+            }
+        }
+        
+        // Пересчитываем прогресс задачи
+        updateTaskProgress(taskId);
+    }
+    
+    updateTasksDisplay();
+    saveTasksToLocalStorage();
+}
+
+// Обновленная функция пересчета прогресса задачи
+function updateTaskProgress(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task && task.subtasks.length > 0) {
+        const completedCount = task.subtasks.filter(st => st.completed).length;
+        task.progress = Math.round((completedCount / task.subtasks.length) * 100);
+        task.completed = task.progress === 100;
+    } else if (task) {
+        // Если нет подзадач, прогресс 0%
+        task.progress = 0;
+        task.completed = false;
+    }
+}
+
+// Обновленная функция добавления подзадачи через кнопку
+function addSubtask(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        const newSubtask = {
+            id: generateId(),
+            title: "Новая подзадача",
+            description: "",
+            completed: false,
+            completed_time: null
+        };
+        
+        task.subtasks.push(newSubtask);
+        
+        // Пересчитываем прогресс (добавили новую подзадачу - прогресс мог уменьшиться)
+        updateTaskProgress(taskId);
+        
+        updateTasksDisplay();
+        saveTasksToLocalStorage();
+        
+        // Редактируем название новой подзадачи
+        setTimeout(() => {
+            editSubtaskTitle(taskId, newSubtask.id);
+        }, 100);
+    }
+}
+
+// Обновленная функция добавления новой подзадачи через поле ввода
+function addNewSubtask(taskId) {
+    const input = document.getElementById(`newSubtask-${taskId}`);
+    const title = input.value.trim();
+    
+    if (!title) return;
+    
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        const newSubtask = {
+            id: generateId(),
+            title: title,
+            description: "",
+            completed: false,
+            completed_time: null
+        };
+        
+        task.subtasks.push(newSubtask);
+        
+        // Пересчитываем прогресс
+        updateTaskProgress(taskId);
+        
+        input.value = '';
+        updateTasksDisplay();
+        saveTasksToLocalStorage();
+    }
+}
+
+// Обновленная функция подтверждения удаления (для подзадач)
+function confirmDeletion() {
+    if (currentDeletion.type === 'task') {
+        tasks = tasks.filter(t => t.id !== currentDeletion.taskId);
+    } else if (currentDeletion.type === 'subtask') {
+        const task = tasks.find(t => t.id === currentDeletion.taskId);
+        if (task) {
+            task.subtasks = task.subtasks.filter(st => st.id !== currentDeletion.subtaskId);
+            
+            // Пересчитываем прогресс после удаления подзадачи
+            updateTaskProgress(currentDeletion.taskId);
+        }
+    }
+    
+    updateTasksDisplay();
+    saveTasksToLocalStorage();
+    closeConfirmation();
+}
+
+// Обновленная функция обновления общего прогресса
+function updateOverallProgress() {
+    const activeTasks = tasks.filter(t => !t.completed);
+    
+    if (activeTasks.length === 0) {
+        // Если нет активных задач, прогресс 100%
+        document.getElementById('overallProgressFill').style.width = '100%';
+        document.getElementById('overallProgressText').textContent = '100%';
+        return;
+    }
+    
+    // Считаем общий прогресс как среднее арифметическое прогресса всех активных задач
+    const totalProgress = activeTasks.reduce((sum, task) => sum + task.progress, 0);
+    const overallProgress = Math.round(totalProgress / activeTasks.length);
+    
+    document.getElementById('overallProgressFill').style.width = `${overallProgress}%`;
+    document.getElementById('overallProgressText').textContent = `${overallProgress}%`;
+}
+
+// Обновленная функция инициализации задач (добавляем вызов updateTaskProgress для каждой задачи)
+function initializeTasks() {
+    // Загружаем задачи из localStorage
+    loadTasksFromLocalStorage();
+    
+    // Если задач нет, создаем демо-задачи
+    if (tasks.length === 0) {
+        tasks = [
+            {
+                id: generateId(),
+                title: "Анализ кредитных карт Тинькофф",
+                description: "Сравнить условия кредитных карт Тинькофф с продуктами Сбера",
+                priority: "high",
+                progress: 33,
+                completed: false,
+                subtasks: [
+                    {
+                        id: generateId(),
+                        title: "Собрать информацию о процентных ставках",
+                        description: "Проанализировать ставки по кредитным картам Тинькофф",
+                        completed: true,
+                        completed_time: "2024-01-15T10:30:00"
+                    },
+                    {
+                        id: generateId(),
+                        title: "Изучить бонусные программы",
+                        description: "Сравнить программы лояльности и кэшбэк",
+                        completed: false,
+                        completed_time: null
+                    },
+                    {
+                        id: generateId(),
+                        title: "Проанализировать условия страхования",
+                        description: "Изучить дополнительные услуги и страховки",
+                        completed: false,
+                        completed_time: null
+                    }
+                ]
+            }
+        ];
+        saveTasksToLocalStorage();
+    } else {
+        // Пересчитываем прогресс для всех задач при загрузке
+        tasks.forEach(task => {
+            updateTaskProgress(task.id);
+        });
+    }
+    
+    updateTasksDisplay();
+}
+
+// Добавим функцию для принудительного пересчета всех прогрессов (на всякий случай)
+function recalculateAllProgress() {
+    tasks.forEach(task => {
+        updateTaskProgress(task.id);
+    });
+    updateTasksDisplay();
+    saveTasksToLocalStorage();
+}
+
+// Вызовем пересчет прогресса при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        recalculateAllProgress();
+    }, 1000);
+});
+
+// Сохранение задач в localStorage
+function saveTasksToLocalStorage() {
+    try {
+        localStorage.setItem('sberbank_tasks', JSON.stringify(tasks));
+    } catch (error) {
+        console.error('Ошибка сохранения задач:', error);
+    }
+}
+
+// Загрузка задач из localStorage
+function loadTasksFromLocalStorage() {
+    try {
+        const savedTasks = localStorage.getItem('sberbank_tasks');
+        if (savedTasks) {
+            tasks = JSON.parse(savedTasks);
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки задач:', error);
+        tasks = [];
+    }
+}
+
+// Добавление подзадачи через кнопку
+function addSubtask(taskId) {
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        const newSubtask = {
+            id: generateId(),
+            title: "Новая подзадача",
+            description: "",
+            completed: false,
+            completed_time: null
+        };
+        
+        task.subtasks.push(newSubtask);
+        updateTaskProgress(taskId);
+        updateTasksDisplay();
+        saveTasksToLocalStorage();
+        
+        // Редактируем название новой подзадачи
+        setTimeout(() => {
+            editSubtaskTitle(taskId, newSubtask.id);
+        }, 100);
+    }
+}
+        
+        // Функционал обучения
+        let currentOnboardingStep = 1;
+        
+        function nextOnboardingStep() {
+            document.getElementById(`step${currentOnboardingStep}`).classList.remove('active');
+            currentOnboardingStep++;
+            document.getElementById(`step${currentOnboardingStep}`).classList.add('active');
+        }
+        
+        function prevOnboardingStep() {
+            document.getElementById(`step${currentOnboardingStep}`).classList.remove('active');
+            currentOnboardingStep--;
+            document.getElementById(`step${currentOnboardingStep}`).classList.add('active');
+        }
+        
+        function finishOnboarding() {
+            document.getElementById('onboarding').style.display = 'none';
+            localStorage.setItem('onboardingShown', 'true');
+        }
+        
+        function skipOnboarding() {
+            document.getElementById('onboarding').style.display = 'none';
+            localStorage.setItem('onboardingShown', 'true');
+        }
+    </script>
+</body>
+</html>
